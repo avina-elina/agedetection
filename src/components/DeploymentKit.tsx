@@ -40,13 +40,12 @@ export function DeploymentKit() {
             className="font-display mt-3 text-[clamp(2rem,3.4vw,3rem)] font-medium leading-[1.1] text-[#FAF4F4]"
             style={{ textWrap: "balance" }}
           >
-            Ship your Keras weights with modern npm tooling.
+            Built for clean, zero-upload Vercel deploys.
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-[#C4B4B8]">
-            Every file below is already included in this repository with React 19,
-            Vite 8, Tailwind 4, and Node 22+ engine rules. Drop in your trained{" "}
-            <span className="font-mono text-[#F2E9E9]">age_model.keras</span>{" "}
-            and deploy straight from GitHub to Vercel.
+            This app uses React 19, Vite 8, Tailwind 4, and lightweight Node.js
+            serverless functions under <span className="font-mono text-[#F2E9E9]">api/</span>—no
+            Python runtime, TensorFlow packages, or manual weight uploads required.
           </p>
         </div>
 
@@ -57,31 +56,30 @@ export function DeploymentKit() {
               Push to GitHub
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#B6A4A9]">
-              Sync this workspace to a GitHub repository and add{" "}
-              <span className="font-mono text-[#E7DADC]">age_model.keras</span> at
-              the project root.
+              Sync this workspace straight to your GitHub repository with modern
+              Node 22+ / npm 10+ configs included.
             </p>
           </div>
           <div>
             <p className="font-mono text-xs text-[#C93B5A]">02.</p>
             <h3 className="mt-1.5 text-sm font-medium text-[#FAF4F4]">
-              Import into Vercel
+              Deploy on Vercel
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#B6A4A9]">
-              Vercel detects <span className="font-mono text-[#E7DADC]">vercel.json</span>,
-              builds the Vite bundle, and wires{" "}
-              <span className="font-mono text-[#E7DADC]">api/predict.py</span> as a
-              Python 3.12 function.
+              Vercel automatically reads <span className="font-mono text-[#E7DADC]">vercel.json</span>,
+              builds <span className="font-mono text-[#E7DADC]">dist/</span>, and
+              deploys <span className="font-mono text-[#E7DADC]">api/*.ts</span> functions.
             </p>
           </div>
           <div>
             <p className="font-mono text-xs text-[#C93B5A]">03.</p>
             <h3 className="mt-1.5 text-sm font-medium text-[#FAF4F4]">
-              Or export to TF.js
+              Enable live predictions
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#B6A4A9]">
-              Run <span className="font-mono text-[#E7DADC]">python export_tfjs.py</span>{" "}
-              to run your weights directly inside the browser with zero cold starts.
+              Set <span className="font-mono text-[#E7DADC]">GEMINI_API_KEY</span>{" "}
+              in Vercel Environment Variables to power{" "}
+              <span className="font-mono text-[#E7DADC]">/api/predict-age</span>.
             </p>
           </div>
         </div>

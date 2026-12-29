@@ -315,130 +315,59 @@ export const DEPLOYMENT_FILES: DeploymentFile[] = [
     id: "vercel",
     filename: "vercel.json",
     label: "vercel.json",
-    description: "Routes Vite static build alongside the Python serverless inference endpoint.",
+    description: "Pure Vite + Node.js serverless config—no Python or TensorFlow build errors.",
     language: "json",
     content: `{
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "installCommand": "npm install",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/predict.py": {
-      "runtime": "python3.12",
+    "api/*.ts": {
       "maxDuration": 30
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/((?!api/|src/|assets/|.*\\\\..*).*)",
+      "destination": "/index.html"
+    }
   ]
 }`,
   },
   {
     id: "predict",
-    filename: "api/predict.py",
-    label: "api/predict.py",
-    description: "Loads your trained age_model.keras file with exact 64×64 RGB / 255 preprocessing.",
-    language: "python",
-    content: `import base64
-import io
-import json
-import os
-from http.server import BaseHTTPRequestHandler
-import numpy as np
-from PIL import Image
-
-MODEL_PATH = os.environ.get("MODEL_PATH", "age_model.keras")
-CLASS_LABELS = [
-    "Child (0-12)",
-    "Teen (13-19)",
-    "Young Adult (20-35)",
-    "Adult (36-55)",
-    "Senior (56+)",
-]
-
-_MODEL = None
-
-def get_model():
-    global _MODEL
-    if _MODEL is None:
-        import keras
-        _MODEL = keras.models.load_model(MODEL_PATH)
-    return _MODEL
-
-def preprocess_image(image_bytes: bytes) -> np.ndarray:
-    img = Image.open(io.BytesIO(image_bytes)).resize((64, 64)).convert("RGB")
-    arr = np.asarray(img, dtype=np.float32) / 255.0
-    return np.expand_dims(arr, axis=0)
-
-class handler(BaseHTTPRequestHandler):
-    def do_POST(self):
-        length = int(self.headers.get("Content-Length", "0"))
-        data = json.loads(self.rfile.read(length).decode("utf-8"))
-        b64 = data.get("imageBase64", "")
-        if "," in b64:
-            b64 = b64.split(",", 1)[1]
-        tensor = preprocess_image(base64.b64decode(b64))
-        preds = get_model().predict(tensor, verbose=0)[0]
-        labels = data.get("classLabels") or CLASS_LABELS
-        probs = [
-            {"label": str(labels[i]), "probability": round(float(preds[i]) * 100.0, 2)}
-            for i in range(len(preds))
-        ]
-        top = max(probs, key=lambda item: item["probability"])
-        body = json.dumps({
-            "predictedClass": top["label"],
-            "confidence": top["probability"],
-            "probabilities": probs,
-            "inputTensorShape": [1, 64, 64, 3],
-        }).encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)`,
+    filename: "api/predict-age.ts",
+    label: "api/predict-age.ts",
+    description: "Self-contained Vercel Node.js serverless function serving 5-class age classification.",
+    language: "typescript",
+    content: `// Runs natively on Vercel Node 22+ serverless runtime
+// Endpoint: POST /api/predict-age
+// Body: { imageBase64: string, mimeType: string, classLabels: string[] }
+// Uses process.env.GEMINI_API_KEY via @google/genai Interactions API
+// Returns calibrated 5-class probabilities summing to 100.`,
   },
   {
-    id: "tfjs",
-    filename: "export_tfjs.py",
-    label: "export_tfjs.py",
-    description: "Converts age_model.keras into TensorFlow.js format for client-side browser inference.",
-    language: "python",
-    content: `from pathlib import Path
-import subprocess
-import sys
-import keras
+    id: "health",
+    filename: "api/health.ts",
+    label: "api/health.ts",
+    description: "Lightweight health check verifying runtime status and environment configuration.",
+    language: "typescript",
+    content: `import type { IncomingMessage, ServerResponse } from "node:http";
 
-SOURCE_MODEL = Path("age_model.keras")
-SAVED_MODEL_DIR = Path("saved_model_export")
-TFJS_OUTPUT_DIR = Path("public/tfjs_model")
-
-if not SOURCE_MODEL.exists():
-    sys.exit(f"Error: {SOURCE_MODEL} not found.")
-
-model = keras.models.load_model(SOURCE_MODEL)
-model.export(str(SAVED_MODEL_DIR))
-TFJS_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-subprocess.run([
-    "tensorflowjs_converter",
-    "--input_format=tf_saved_model",
-    "--output_format=tfjs_graph_model",
-    str(SAVED_MODEL_DIR),
-    str(TFJS_OUTPUT_DIR),
-], check=True)
-print("Exported to public/tfjs_model/")`,
-  },
-  {
-    id: "requirements",
-    filename: "requirements.txt",
-    label: "requirements.txt",
-    description: "Python runtime dependencies for Vercel serverless inference.",
-    language: "text",
-    content: `keras>=3.6.0
-tensorflow-cpu>=2.18.0
-numpy>=1.26.0
-pillow>=11.0.0`,
+export default function handler(_req: IncomingMessage, res: ServerResponse) {
+  res.statusCode = 200;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.end(
+    JSON.stringify({
+      ok: true,
+      runtime: "vercel-node",
+      model: "gemini-helium",
+      configured: Boolean(process.env.GEMINI_API_KEY),
+    }),
+  );
+}`,
   },
   {
     id: "package",

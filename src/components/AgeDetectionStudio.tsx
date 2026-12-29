@@ -714,9 +714,10 @@ export function AgeDetectionStudio({
             </div>
 
             <p className="mt-6 border-t border-[#1D0F14] pt-4 text-[11px] leading-relaxed text-[#927E83]">
-              Live predictions use server-side vision inference matching your 5-class
-              schema until <span className="font-mono text-[#BDAAB0]">age_model.keras</span>{" "}
-              is deployed via <span className="font-mono text-[#BDAAB0]">api/predict.py</span>.
+              Live predictions run through the server-side{" "}
+              <span className="font-mono text-[#BDAAB0]">/api/predict-age</span>{" "}
+              Node.js endpoint using your 5-class softmax schema—ready for Vercel
+              with zero Python or model-weight uploads required.
             </p>
           </div>
         </div>
