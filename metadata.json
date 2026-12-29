@@ -1,0 +1,6 @@
+{
+  "name": "Lily Age Detection",
+  "description": "TF-Keras 5-class age detection web app featuring a black glowing red-and-white lily cover with wine-red stars, live 64x64 tensor preview, notebook diagnostics, and GitHub + Vercel deployment files.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

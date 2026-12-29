@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #000000;
+  --color-surface: #0b0708;
+  --color-surface-elevated: #120b0d;
+  --color-hairline: #29181d;
+  --color-wine: #722f37;
+  --color-wine-bright: #9e2a3b;
+  --color-wine-deep: #4c141d;
+  --color-petal: #f6eeee;
+  --color-muted: #b5a3a6;
+}
+
+@layer base {
+  html {
+    background-color: #000000;
+    color: #f6eeee;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: #000000;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@keyframes lily-glow-breath {
+  0%, 100% {
+    opacity: 0.62;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.94;
+    transform: scale(1.045);
+  }
+}
+
+@keyframes lily-image-aura {
+  0%, 100% {
+    filter: drop-shadow(0 0 28px rgba(158, 42, 59, 0.42)) drop-shadow(0 0 64px rgba(246, 238, 238, 0.14));
+  }
+  50% {
+    filter: drop-shadow(0 0 42px rgba(176, 48, 69, 0.62)) drop-shadow(0 0 92px rgba(255, 244, 244, 0.24));
+  }
+}
+
+@keyframes wine-star-twinkle {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(0.84);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+}
+
+.lily-glow-halo {
+  animation: lily-glow-breath 5.6s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.lily-image-glow {
+  animation: lily-image-aura 5.6s ease-in-out infinite;
+  will-change: filter;
+}
+
+.wine-star-twinkle {
+  animation: wine-star-twinkle var(--twinkle-duration, 4s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+  will-change: opacity, transform;
+}
+
+.flip-perspective {
+  perspective: 1600px;
+}
+
+.flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lily-glow-halo,
+  .lily-image-glow,
+  .wine-star-twinkle {
+    animation: none;
+  }
+
+  .flip-inner {
+    transition-duration: 0.01ms;
+  }
+}
